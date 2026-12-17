@@ -1,0 +1,40 @@
+DATA SOURCES AND ATTRIBUTION
+Prepared for STAT 841, Fall 2026, release 2.0, 17 October 2026.
+
+1. Gas Sensor Array Drift at Different Concentrations
+Alexander Vergara. UCI Machine Learning Repository.
+https://doi.org/10.24432/C5MK6M
+Source page: https://archive.ics.uci.edu/dataset/270/gas+sensor+array+drift+dataset+at+different+concentrations
+Please cite both associated papers:
+Vergara et al. (2012), Chemical gas sensor drift compensation using classifier
+ensembles. Sensors and Actuators B: Chemical.
+https://doi.org/10.1016/j.snb.2012.01.074
+Rodriguez-Lujan et al. (2014), On the calibration of sensor arrays for pattern
+recognition using the minimal number of experiments.
+https://doi.org/10.1016/j.chemolab.2013.10.012
+Changes: parsed original sparse text, transposed features to columns, recoded
+labels to 0,...,5, retained concentrations separately, fixed audit indices.
+The UCI page lists CC BY 4.0 and retains a research-only statement in its
+original description. This package is supplied for educational research.
+
+2. Human Activity Recognition Using Smartphones
+Jorge Reyes-Ortiz, Davide Anguita, Alessandro Ghio, Luca Oneto, Xavier Parra.
+UCI Machine Learning Repository. https://doi.org/10.24432/C54S4K
+Anguita et al. (2013), A Public Domain Dataset for Human Activity Recognition
+Using Smartphones. ESANN.
+License listed by UCI: Creative Commons Attribution 4.0 International.
+https://creativecommons.org/licenses/by/4.0/
+Changes: extracted 12 within-window statistics for each of three axes from
+total_acc and body_gyro signals; retained original test people and partitioned
+the original training people into three disjoint stages. No source author
+endorses this preprocessing or these project instructions.
+The original README is included unchanged in the data folder (Latin-1 text).
+
+3. Synthetic data
+Generated specifically for this project package by prepare_data.py. The
+complete probability models, random seeds and data partitions are provided.
+The data are fixed for comparison; generation parameters are not hidden test
+inputs available to a policy. Follow each project's permitted-information rules.
+
+Original download URLs and SHA-256 checksums are in data_provenance.json.
+Credit the data creators and cite relevant methods in your report.

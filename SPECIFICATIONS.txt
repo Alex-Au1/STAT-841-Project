@@ -1,0 +1,157 @@
+FIXED BENCHMARK SPECIFICATIONS, RELEASE 2.0
+
+Common settings
+Seeds: 841, 842, 843. X has dimensions d by n; each column is an observation.
+Scikit-learn receives X.T. Basic classifiers are StandardScaler followed by
+LogisticRegression(C=1, class_weight='balanced', max_iter=1200, solver='lbfgs').
+Scaling and classifiers are fitted only on the allowed training observations.
+Class weights are recomputed by this fixed learner when its labels change.
+Scores are evaluated with the same learner settings for every method.
+Every reported row is retained; do not report only the best seed or person.
+
+P1: LABEL AUDITING
+For each seed, generate 4,200 independent binary examples with P(y=1)=0.15.
+Eight features have independent standard normal noise. The first two have
+class means (2y-1) times 1.0 and 0.5; the other six have zero means.
+Use the first 2,000 for training, the next 200 for clean validation, and the
+last 2,000 for final testing. Both noise mechanisms use the same clean data.
+Only training labels are corrupted, using independent fixed-seed flip draws.
+Asymmetric noise: P(flip|y=0)=0.04 and P(flip|y=1)=0.35.
+Boundary noise: let s=2*x_1+x_2 and logistic(z)=1/(1+exp(-z));
+P(flip|x)=0.02+0.65*exp(-0.5*(s/1.5)^2)*logistic(2*x_3).
+Thus flips concentrate near the balanced-loss boundary and on one side of a
+nuisance feature. The range is 0.02 to 0.67; the realized overall rate differs
+by seed and is saved in the evaluation-only sensitivity CSV.
+Budgets: 0, 25, 50, 100. Rankings are computed before any audits; the runner
+corrects each selected prefix and refits. Five stratified folds, shuffled
+with the dataset seed, supply out-of-fold probabilities for static baselines.
+Error score is the predicted probability that the observed label is wrong.
+Uncertainty ranks probabilities closest to 0.5. Random ranking uses the seed.
+The quota control preserves the chosen counts in each OBSERVED-label class,
+then draws uniformly within those groups. Every audit costs one, even when
+it confirms a correct label. The 200 clean validation labels are separate.
+The all-clean retraining reference is not a guaranteed performance ceiling.
+
+P2: SENSOR RELIABILITY
+Public gas batches are retained in their original order. Labels are recoded
+from 1,...,6 to 0,...,5. Each contiguous eight-feature block is one sensor.
+Concentration is metadata for interpretation, never a policy feature.
+Development: fit sensors on batch 1 and evaluate controls built from batch 2.
+Primary comparison: train on batches 1 and 2; predict batches 3 through 10.
+After predicting batch t (t=3,...,9), reveal the 30 indices in the shared audit
+stream; those labels may first influence predictions for batch t+1.
+No label from batch 10 is available for adaptation. Total target labels: 210.
+Seeds vary the audit stream, not the physical temporal experiment.
+Source reliability is estimated on a stratified 20% internal holdout of the
+allowed source data (split seed 841), followed by refitting fixed sensor
+classifiers on all source observations. Each sensor has its own scaler.
+Uniform/source-weighted/audited-loss ensembles use fixed source classifiers.
+Source weights are softmax(-3 times mean class-specific source error).
+Audited-loss uses five source pseudo-observations per class, then accumulates
+audited errors; average the six class errors and use the same softmax.
+The updated all-sensor baseline refits on source data plus all past audits.
+The two controls also include an unchanged-batch reference:
+  A. Resample 500 observations from class 0 and 100 from each other class,
+     with replacement within class; shuffle the resulting 1,000 columns.
+  B. Permute all eight features of sensor 1 together across batch-2 columns.
+For each control audit 30 distinct ORIGINAL rows. Post-update evaluation
+excludes every copy of an audited original. Repeated copies are not new
+independent observations. The controls never update the final chronological
+learner. All method histories retain predictions made before feedback.
+Report balanced accuracy over classes present in each batch, alongside all
+class recalls. Absent-class recall is NaN, not zero; report which are absent.
+
+P3: SENSOR ACQUISITION
+Start from the original subject-disjoint UCI HAR split. Fixed subject IDs:
+  Classifier training: 14,15,16,19,21,25,26,28,29 (9 people).
+  Acquisition fitting: 3,6,7,11,17,23,27,30 (8 people).
+  Policy validation: 1,5,8,22 (4 people).
+  Final test: 2,4,9,10,12,13,18,20,24 (9 people, original official test set).
+The random split of the original 21 training people uses generator seed 841.
+From each of three axes of total acceleration and body gyroscope signals,
+compute 12 statistics on each 128-sample window: mean, standard deviation,
+minimum, maximum, median, 25th and 75th percentiles, root mean square, mean
+absolute value, standard deviation of successive differences, mean absolute
+successive difference, and lag-one centered correlation (sum of adjacent
+products divided by the sum of centered squares, with denominator floor).
+This yields 36 acceleration and 36 gyroscope features. Feature extraction is
+within each individual window and estimates no cross-person parameter.
+The cheap classifier uses acceleration only; the full classifier uses both.
+Both classifiers and scalers use the same nine classifier-training people.
+Benefit is +1 for correcting a cheap error, -1 for introducing an error, and
+0 otherwise. Pooled-benefit baseline: Ridge(alpha=10) on standardized cheap
+features, six cheap probabilities and cheap uncertainty. Clip to [-1,1].
+Fit on the eight acquisition people only. Request if predicted benefit>cost.
+Costs: 0.01, 0.05, 0.15 in units of one classification error. They are assumed
+prices, not measured battery costs. Confidence thresholds are selected on
+the four validation people using 101 uncertainty quantiles plus never/always;
+ties prefer fewer acquisitions. Primary reports average people equally;
+CSV retains per-person results so window-weighted averages may also be shown.
+The matched diagnostic takes the frozen policy's request count k within each
+evaluation person, then selects exactly k windows using uncertainty or pooled
+benefit. Ties use original column index. This is an offline explanation only.
+The student score hook receives one cheap observation at a time. It must not
+update fitted state or retain earlier scored windows. No expensive prediction,
+gyroscope value, test label or new person's identity enters the decision.
+
+P4: SELECTIVE CLASSIFICATION
+Four-dimensional class-conditional distributions: X|y=0 is N(-mu,I), X|y=1
+is N(mu,I), where mu=(1.0,0.2,0,0). For each seed, disjoint independent pools
+contain 1,000 training, 1,500 development-calibration, 5,000 development-check,
+1,500 official-calibration and 10,000 final-test observations PER CLASS.
+Use the fixed fitted logistic model. Its 100 rules are all pairs of predicted-
+class confidence thresholds from linspace(0.50,0.95,10). Predicted class 1
+means p>=0.5. Accept if confidence exceeds that predicted class's threshold.
+Prior centers: 0.30,0.50,0.70. Full interval widths: 0.00,0.10,0.20.
+Accepted-case error target: 0.10. Coverage targets: 0.25 and 0.95; the second
+is intentionally demanding to distinguish a feasible target from an overly
+ambitious one. Also study the continuous coverage bounds, not just categories.
+Nested calibration sizes: 200,500,1500 PER CLASS, using seed+4000 permutations
+within each class. Development and official calibration pools stay separate.
+For rule h and true class y, c_y=P(accept|y), e_y=P(wrong AND accept|y).
+Coverage is (1-pi)c_0+pi*c_1. Selective error is the corresponding mixture of
+e_y divided by coverage. It is undefined at zero coverage.
+The supplied Hoeffding and binomial baselines cover 400 probabilities jointly
+at delta=0.05 for ONE size, seed and method. Hoeffding radius is
+sqrt(log(800/delta)/(2*n_y)); binomial equal-tail intervals use delta/800 in
+each tail. This event already covers all prior intervals and coverage targets.
+It is not a simultaneous 95% claim over all sizes, seeds, or methods.
+The safe envelope uses lower c and upper e at both prior endpoints. The
+optimistic envelope uses upper c and lower e. Each is a finite-family bound.
+The exact Gaussian population calculation uses the learned linear logit's
+normal distribution, not test labels. It is an evaluation-only diagnostic.
+Students may adapt a known uniform concentration result or implement joint
+probability constraints. The latter requires a clearly documented extension
+of envelope() and the runner; the default hook accepts marginal bounds only.
+
+P5: KERNEL COMPRESSION
+Each seed supplies 1,500 training, 500 validation and 1,000 test observations,
+six features, and rare-class probability 0.08. The majority has two overlapping
+clusters; the rare class is separated in easy_rare and embedded near the
+majority region in hard_rare. Exact distributions are in prepare_data.py.
+RBF kernel: exp(-0.35*||x-z||^2), using original features without scaling.
+Labels are transformed to -1,+1. Class weights are n/(2*n_c), from training
+labels. The loss is the SUM of weighted squared errors plus lambda times
+squared RKHS norm, with lambda=15. Do not silently change to averaged loss.
+Full solution: alpha=(K+lambda*D^{-1})^{-1}y, where D holds class weights.
+Nyström: diagonalize W=K(landmarks,landmarks), floor eigenvalues at 1e-10,
+and form Z=diag(eigenvalues^{-1/2})*U.T*K(landmarks,X). Columns are observations.
+Feature solution: beta=(Z*D*Z.T+lambda*I)^{-1}*Z*D*y.
+Landmark budgets: 16,32,64,128. Baselines: uniform, half from each class,
+k-means with three initializations and distinct nearest observations, full KRR.
+The location control matches each method's training-class landmark counts.
+Optional --include-leverage runs exact weighted ridge-leverage sampling:
+scores are diag[A(A+lambda*I)^{-1}], A=D^{1/2}*K*D^{1/2}, sampled without
+replacement proportionally. It is a full-kernel reference, not a scalable
+implementation of the paper's approximate algorithm. Its construction and
+eigendecomposition are counted in selector time and storage.
+fit_predict_seconds includes model fitting and scoring the evaluation split.
+model_array_bytes counts K, evaluation kernels and alpha for the full model;
+Z, evaluation features, inverse square-root matrix and coefficients for the
+approximation. selector_array_bytes records selected indices plus the main
+k-means distance/center arrays or ridge-leverage matrices when used.
+These specified dense-array sums are NOT measured peak process memory; they
+exclude temporary BLAS workspace and input-data arrays. Student selectors
+must add their own substantial selector arrays to the same accounting.
+Global matrix error, full-score disagreement and full-score changes are
+evaluation-only diagnostics. True-label error is reported separately.

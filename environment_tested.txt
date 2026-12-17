@@ -1,0 +1,8 @@
+CPU verification environment
+Python 3.12.14
+numpy 2.3.5
+scipy 1.17.0
+scikit-learn 1.8.0
+matplotlib 3.10.8
+No GPU used. These are measured local checks, not a timed Colab benchmark.
+Compatible versions in requirements.txt may give small numerical differences.

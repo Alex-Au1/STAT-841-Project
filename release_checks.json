@@ -1,0 +1,197 @@
+{
+  "release": "2.0",
+  "date": "2026-10-17",
+  "cpu_only": true,
+  "baseline_runs": [
+    {
+      "release": "2.0",
+      "project": 1,
+      "split": "development",
+      "seeds": [
+        841,
+        842,
+        843
+      ],
+      "student": false,
+      "seconds": 0.3956758499989519,
+      "python": "3.12.14",
+      "numpy": "2.3.5",
+      "scipy": "1.17.0",
+      "scikit_learn": "1.8.0",
+      "rows": 96
+    },
+    {
+      "release": "2.0",
+      "project": 1,
+      "split": "test",
+      "seeds": [
+        841,
+        842,
+        843
+      ],
+      "student": false,
+      "seconds": 0.40304816999923787,
+      "python": "3.12.14",
+      "numpy": "2.3.5",
+      "scipy": "1.17.0",
+      "scikit_learn": "1.8.0",
+      "rows": 96
+    },
+    {
+      "release": "2.0",
+      "project": 2,
+      "split": "development",
+      "seeds": [
+        841,
+        842,
+        843
+      ],
+      "student": false,
+      "seconds": 0.7153572770002938,
+      "python": "3.12.14",
+      "numpy": "2.3.5",
+      "scipy": "1.17.0",
+      "scikit_learn": "1.8.0",
+      "rows": 72
+    },
+    {
+      "release": "2.0",
+      "project": 2,
+      "split": "test",
+      "seeds": [
+        841,
+        842,
+        843
+      ],
+      "student": false,
+      "seconds": 3.504100550999283,
+      "python": "3.12.14",
+      "numpy": "2.3.5",
+      "scipy": "1.17.0",
+      "scikit_learn": "1.8.0",
+      "rows": 120
+    },
+    {
+      "release": "2.0",
+      "project": 3,
+      "split": "development",
+      "seeds": [
+        841,
+        842,
+        843
+      ],
+      "student": false,
+      "seconds": 0.24164667500008363,
+      "python": "3.12.14",
+      "numpy": "2.3.5",
+      "scipy": "1.17.0",
+      "scikit_learn": "1.8.0",
+      "rows": 48
+    },
+    {
+      "release": "2.0",
+      "project": 3,
+      "split": "test",
+      "seeds": [
+        841,
+        842,
+        843
+      ],
+      "student": false,
+      "seconds": 0.22616849800033378,
+      "python": "3.12.14",
+      "numpy": "2.3.5",
+      "scipy": "1.17.0",
+      "scikit_learn": "1.8.0",
+      "rows": 108
+    },
+    {
+      "release": "2.0",
+      "project": 4,
+      "split": "development",
+      "seeds": [
+        841,
+        842,
+        843
+      ],
+      "student": false,
+      "seconds": 0.1141963210029644,
+      "python": "3.12.14",
+      "numpy": "2.3.5",
+      "scipy": "1.17.0",
+      "scikit_learn": "1.8.0",
+      "rows": 324
+    },
+    {
+      "release": "2.0",
+      "project": 4,
+      "split": "test",
+      "seeds": [
+        841,
+        842,
+        843
+      ],
+      "student": false,
+      "seconds": 0.11035139099840308,
+      "python": "3.12.14",
+      "numpy": "2.3.5",
+      "scipy": "1.17.0",
+      "scikit_learn": "1.8.0",
+      "rows": 324
+    },
+    {
+      "release": "2.0",
+      "project": 5,
+      "split": "development",
+      "seeds": [
+        841,
+        842,
+        843
+      ],
+      "student": false,
+      "seconds": 5.161367221000546,
+      "python": "3.12.14",
+      "numpy": "2.3.5",
+      "scipy": "1.17.0",
+      "scikit_learn": "1.8.0",
+      "rows": 126
+    },
+    {
+      "release": "2.0",
+      "project": 5,
+      "split": "test",
+      "seeds": [
+        841,
+        842,
+        843
+      ],
+      "student": false,
+      "seconds": 4.847000420999393,
+      "python": "3.12.14",
+      "numpy": "2.3.5",
+      "scipy": "1.17.0",
+      "scikit_learn": "1.8.0",
+      "rows": 126
+    }
+  ],
+  "interface_smoke_checks": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "handout_pages": 12,
+  "checks": [
+    "immutable data hashes",
+    "column-wise data shapes",
+    "shared P1 clean splits",
+    "subject-disjoint HAR stages",
+    "fixed gas audit streams",
+    "duplicate-aware sensor controls",
+    "full-landmark weighted KRR equivalence",
+    "exact-probability envelope identity",
+    "P3 one-observation scoring",
+    "all required CSV outputs and plots"
+  ]
+}

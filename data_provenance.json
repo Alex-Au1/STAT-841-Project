@@ -1,0 +1,18 @@
+{
+  "release": "2.0",
+  "seeds": [
+    841,
+    842,
+    843
+  ],
+  "sources": {
+    "gas.zip": {
+      "url": "https://archive.ics.uci.edu/static/public/270/gas+sensor+array+drift+dataset+at+different+concentrations.zip",
+      "sha256": "98fe3a30981a222dd4518fbcc3dddd45d5c0ce9b03ef6dc6fe5cf7a04cfbff5e"
+    },
+    "har.zip": {
+      "url": "https://archive.ics.uci.edu/static/public/240/human+activity+recognition+using+smartphones.zip",
+      "sha256": "c00b803081a5c797cd5e4b83700a9810b38d53d9d84e01917e090e1fdbc81031"
+    }
+  }
+}
