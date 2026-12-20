@@ -1,3 +1,5 @@
+import time
+
 import numpy as np
 import pandas as pd
 from sklearn.model_selection import StratifiedKFold, cross_val_predict
@@ -53,9 +55,14 @@ class EvalTools:
             for scenario in scenarios:
                 data, oracle = gen(seed, scenario)
                 X, y, Xv, yv = data['X_train'], data['y_observed'], data['X_validation'], data['y_validation']
+                start = time.perf_counter()
                 p = cls.oofProb(X, y, seed)
-                orders = {sid: RankFactory.create(sid, **params).rank(X.copy(), y.copy(), Xv.copy(), yv.copy(), p.copy(), seed)
-                          for sid in ids}
+                oofSeconds = time.perf_counter() - start
+                orders, seconds = {}, {}
+                for sid in ids:          # selection time = the OOF fit plus rank(), as the supplied runner charges it
+                    start = time.perf_counter()
+                    orders[sid] = RankFactory.create(sid, **params).rank(X.copy(), y.copy(), Xv.copy(), yv.copy(), p.copy(), seed)
+                    seconds[sid] = oofSeconds + time.perf_counter() - start
 
                 for name, order in orders.items():
                     for variant in ('rule', 'quota'):
@@ -66,7 +73,8 @@ class EvalTools:
                                    for b in budgets]
                         for b, r in zip(budgets, res):
                             rows.append({'seed': seed, 'scenario': scenario, 'method': name, 'variant': variant,
-                                         'observed_class1_audits': int(np.sum(y[order[:b]] == 1)), **r})
+                                         'observed_class1_audits': int(np.sum(y[order[:b]] == 1)),
+                                         'selection_seconds': seconds[name], **r})
             if verbose:
                 print('seed', seed, 'done', flush=True)
 
