@@ -35,7 +35,7 @@ class P1CommandBuilder(BaseCommandBuilder):
         p.add_argument('-p', '--param', type=str, action='append', default=[],
                        help='strategy parameter as KEY=VALUE, repeatable, applied to every chosen strategy (e.g. -p alpha=2)')
         p.add_argument('--plot', action=argparse.BooleanOptionalAction, default=True,
-                       help='draw the summary, paired-difference and recall figures (default: on)')
+                       help='draw the five figures: BA (+ gain), class recalls, wrong labels found, paired BA, runtime')
         p.add_argument('-o', '--output', type=Path,
                        help='output folder (default: results/project1_<split>_<id> with the supplied runner,\n'
                             'results/project1_runs/<data settings>_<run hash> otherwise)')

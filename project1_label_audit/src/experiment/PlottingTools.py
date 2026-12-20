@@ -16,14 +16,22 @@ class PlottingTools:
     EXTRA_MARKERS = 'hp<>d8H'
     TEXT, GRID = '#333333', '#e6e6e6'
 
+    RANDOM = 'random'     # drawn in the palette's grey as context; every other method takes a colour slot
+    _order = None         # the methods of the figures being drawn, set by plotAll
+
+    # style: (colour, marker) of a method, by its position among the methods being drawn, so every method in a
+    # figure gets its own colour; random keeps the grey
     @classmethod
     def style(cls, method):
-        order = RankFactory.comparableIds() + [i for i in RankFactory.ids() if i not in RankFactory.comparableIds()]
+        if method == cls.RANDOM:
+            return cls.PALETTE[0]
+        order = [m for m in (cls._order or RankFactory.comparableIds() + RankFactory.ids()) if m != cls.RANDOM]
+        order = list(dict.fromkeys(order))
         k = order.index(method) if method in order else len(order)
-        if k < len(cls.PALETTE):
-            return cls.PALETTE[k]
+        if k < len(cls.PALETTE) - 1:
+            return cls.PALETTE[k + 1]
 
-        return '#555555', cls.EXTRA_MARKERS[(k - len(cls.PALETTE)) % len(cls.EXTRA_MARKERS)]
+        return '#555555', cls.EXTRA_MARKERS[(k - len(cls.PALETTE) + 1) % len(cls.EXTRA_MARKERS)]
 
     # loadRunner: results of the supplied runner
     @staticmethod
@@ -52,32 +60,33 @@ class PlottingTools:
         plt.rcParams.update({'font.size': 9, 'axes.spines.top': False, 'axes.spines.right': False})
         methods = [m for m in RankFactory.ids() if m in methods] + [m for m in methods if m not in RankFactory.ids()]
         methods = [m for m in methods if m in set(df.method)]
+        cls._order = methods
         cls.balancedAccuracy(df, methods, scenarios, note, out)
         cls.recalls(df, methods, scenarios, note, out)
         cls.wrongLabels(df, methods, scenarios, note, out)
         cls.paired(df, methods, scenarios, note, out)
         cls.runtime(df, methods, scenarios, note, out)
 
-    # balancedAccuracy: BA vs budget and BA gained over budget 0 (same seed), each rule (solid)
-    # beside its matched quota control (dashed)
+    # balancedAccuracy: BA vs budget, each rule (solid) beside its matched quota control (dashed), and the BA
+    # gained over that control on the same seed
     @classmethod
     def balancedAccuracy(cls, df, methods, scenarios, note, out):
-        zero = df[(df.variant == 'rule') & (df.budget == 0)][['seed', 'scenario', 'method', 'balanced_accuracy']]
-        d = df.merge(zero, on=['seed', 'scenario', 'method'], suffixes=('', '_0'))
-        d['gain'] = d['balanced_accuracy'] - d['balanced_accuracy_0']
+        key = ['seed', 'scenario', 'method', 'budget']
+        gain = df.pivot_table(index=key, columns='variant', values='balanced_accuracy').reset_index()
+        gain = gain.assign(gain=gain['rule'] - gain['quota']).dropna(subset=['gain']) if 'quota' in gain else gain.iloc[:0]
         fig, axes = cls._panels(scenarios)
         for i, sc in enumerate(scenarios):
-            for j, (field, label) in enumerate((('balanced_accuracy', 'balanced accuracy'),
-                                                ('gain', 'BA gained over budget 0 (same seed)'))):
-                ax = axes[i, j]
-                if field == 'gain':
-                    ax.axhline(0, color='#999999', lw=1)
-                cls._curves(ax, d[d.scenario == sc], methods, field, quota=True)
-                cls._styleAxes(ax, sc, 'review budget', label)
+            ax = axes[i, 0]
+            cls._curves(ax, df[df.scenario == sc], methods, 'balanced_accuracy', quota=True)
+            cls._styleAxes(ax, sc, 'review budget', 'balanced accuracy')
+            ax = axes[i, 1]
+            ax.axhline(0, color='#999999', lw=1)
+            cls._curves(ax, gain[gain.scenario == sc], methods, 'gain')
+            cls._styleAxes(ax, sc, 'review budget', 'BA gained over its matched quota control')
 
         fig.legend(handles=cls._handles(methods, quota=True), loc='center right', fontsize=8, frameon=False)
-        fig.suptitle(f'Figure 1. Balanced accuracy vs budget, rule beside its matched quota control: mean \u00b1 1 SE.'
-                     f'\n{note}', fontsize=10, color=cls.TEXT)
+        fig.suptitle(f"Figure 1. Balanced accuracy vs budget, and BA gained over each rule's matched quota control "
+                     f"(same seed): mean \u00b1 1 SE.\n{note}", fontsize=10, color=cls.TEXT)
         cls._save(fig, Path(out) / 'fig1_balanced_accuracy.png')
 
     # recalls: recall of each class vs budget
@@ -107,28 +116,24 @@ class PlottingTools:
         fig.suptitle(f'Figure 3. Wrong labels found vs budget: mean \u00b1 1 SE.\n{note}', fontsize=10, color=cls.TEXT)
         cls._save(fig, Path(out) / 'fig3_wrong_labels.png')
 
-    # paired: BA difference vs the reference strategy (same seed) and vs each rule's own quota control
+    # paired: BA difference vs the reference strategy on the same seed
     @classmethod
     def paired(cls, df, methods, scenarios, note, out, ref=None):
         ref = ref or RankFactory.reference()
         key = ['seed', 'scenario', 'budget']
-        ba = df.pivot_table(index=key + ['method'], columns='variant', values='balanced_accuracy').reset_index()
-        refRows = ba[ba.method == ref][key + ['rule']].rename(columns={'rule': 'ref'})
-        ba = ba.merge(refRows, on=key)
-        ba['vs_reference'] = ba['rule'] - ba['ref']
-        ba['vs_quota'] = ba['rule'] - ba['quota'] if 'quota' in ba else np.nan
-        ba = ba[ba.budget > 0]
-        fig, axes = cls._panels(scenarios)
-        for i, sc in enumerate(scenarios):
-            for j, (field, label, skip) in enumerate((('vs_reference', f'BA minus {ref} (same seed)', ref),
-                                                      ('vs_quota', "BA minus the rule's own quota control", None))):
-                ax = axes[i, j]
-                ax.axhline(0, color='#999999', lw=1)
-                cls._curves(ax, ba[ba.scenario == sc].dropna(subset=[field]), [m for m in methods if m != skip], field)
-                cls._styleAxes(ax, sc, 'review budget', label)
+        rule = df[(df.variant == 'rule') & (df.budget > 0)]
+        refRows = rule[rule.method == ref][key + ['balanced_accuracy']].rename(columns={'balanced_accuracy': 'ref'})
+        d = rule.merge(refRows, on=key)
+        d['vs_reference'] = d['balanced_accuracy'] - d['ref']
+        shown = [m for m in methods if m != ref]
+        fig, axes = cls._row(scenarios)
+        for ax, sc in zip(axes, scenarios):
+            ax.axhline(0, color='#999999', lw=1)
+            cls._curves(ax, d[d.scenario == sc], shown, 'vs_reference')
+            cls._styleAxes(ax, sc, 'review budget', f'BA minus {ref} (same seed)')
 
-        fig.legend(handles=cls._handles(methods), loc='center right', fontsize=8, frameon=False)
-        fig.suptitle(f'Figure 4. Paired BA differences on the same datasets vs budget: mean \u00b1 1 SE.\n{note}',
+        fig.legend(handles=cls._handles(shown), loc='center right', fontsize=8, frameon=False)
+        fig.suptitle(f'Figure 4. Paired BA difference from {ref} on the same datasets vs budget: mean \u00b1 1 SE.\n{note}',
                      fontsize=10, color=cls.TEXT)
         cls._save(fig, Path(out) / 'fig4_paired_ba.png')
 
