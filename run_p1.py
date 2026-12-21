@@ -39,8 +39,9 @@ def runSupplied(args):
     return folders
 
 
-# plotSupplied: one set of figures over the supplied-runner runs (its baselines from the first run)
-def plotSupplied(args, folders, outputGiven):
+# reportSupplied: the stats table and one set of figures over the supplied-runner runs
+def reportSupplied(args, folders, outputGiven):
+    from project1_label_audit.src.experiment.EvalTools import EvalTools
     from project1_label_audit.src.experiment.PlottingTools import PlottingTools
     df, note = PlottingTools.loadRunner(folders)
     methods = list(dict.fromkeys([*df.method.unique(), *args.rankAlgo]))   # the runner's baselines and ours
@@ -49,7 +50,10 @@ def plotSupplied(args, folders, outputGiven):
     else:
         dest = outputGiven or ROOT / 'results' / f'project1_{args.split}_compare'
     dest.mkdir(parents=True, exist_ok=True)
-    PlottingTools.plotAll(df, methods, sorted(df.scenario.unique()), note, dest)
+    EvalTools.stats(df, methods).to_csv(dest / 'stats.csv', index=False)
+    print(dest / 'stats.csv', flush=True)
+    if args.plot:
+        PlottingTools.plotAll(df, methods, sorted(df.scenario.unique()), note, dest)
 
 
 def main():
@@ -61,8 +65,7 @@ def main():
     if args.suppliedRunner:
         outputGiven = args.output
         folders = runSupplied(args)
-        if args.plot:
-            plotSupplied(args, folders, outputGiven)
+        reportSupplied(args, folders, outputGiven)
     else:
         from project1_label_audit.src.experiment.Runner import Runner
         out = Runner.execute(args, ROOT)

@@ -104,6 +104,39 @@ class EvalTools:
 
         return pd.DataFrame(out)
 
+    # stats: Generates the stats summary per scenario x method x budget
+    @classmethod
+    def stats(cls, df, methods=None, ref=None) -> pd.DataFrame:
+        ref = ref or RankFactory.reference()
+        seedKey = ['seed', 'scenario', 'method']
+        rule = df[df.variant == 'rule'].copy()
+        zero = rule[rule.budget == 0][seedKey + ['balanced_accuracy']].rename(columns={'balanced_accuracy': 'ba0'})
+        refRows = rule[rule.method == ref][['seed', 'scenario', 'budget', 'balanced_accuracy']]
+        quota = df[df.variant == 'quota'][seedKey + ['budget', 'balanced_accuracy']]
+        rule = (rule.merge(zero, on=seedKey, how='left')
+                    .merge(refRows.rename(columns={'balanced_accuracy': 'ref_ba'}), on=['seed', 'scenario', 'budget'], how='left')
+                    .merge(quota.rename(columns={'balanced_accuracy': 'quota_ba'}), on=seedKey + ['budget'], how='left'))
+        rule['gain_vs_budget0'] = rule.balanced_accuracy - rule.ba0
+        rule['ba_minus_reference_ba'] = rule.balanced_accuracy - rule.ref_ba
+        rule['ba_minus_quota_ba'] = rule.balanced_accuracy - rule.quota_ba
+        if 'selection_seconds' not in rule:
+            rule['selection_seconds'] = np.nan
+
+        measures = ['balanced_accuracy', 'gain_vs_budget0', 'ba_minus_reference_ba', 'quota_ba', 'ba_minus_quota_ba',
+                    'recall_0', 'recall_1', 'wrong_labels_found', 'observed_class1_audits', 'selection_seconds']
+        g = rule.groupby(['scenario', 'method', 'budget'])
+        out = g.size().rename('n_seeds').to_frame()
+        for m in measures:
+            out[m] = g[m].mean()
+            out[f'{m}_se'] = g[m].sem()
+        out = out.reset_index()
+        out.insert(3, 'reference', ref)
+
+        order = list(dict.fromkeys([*(methods or []), *RankFactory.ids(), *out.method]))
+        out['_order'] = out.method.map(order.index)
+
+        return out.sort_values(['scenario', '_order', 'budget']).drop(columns='_order').reset_index(drop=True)
+
     @staticmethod
     def _se(v) -> float:
         return float(v.std(ddof=1) / np.sqrt(len(v)))
