@@ -42,6 +42,7 @@ class Runner:
         df.to_csv(out / 'raw.csv', index=False)
         summ = EvalTools.summarize(df, seeds, 'all', ref).drop(columns='half')
         summ.to_csv(out / 'summary.csv', index=False)
+        EvalTools.stats(df, methods, ref).to_csv(out / 'stats.csv', index=False)
         cls._printTable(summ, max(a.budgets), ref)
 
         if a.plot:
