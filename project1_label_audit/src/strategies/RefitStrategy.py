@@ -43,6 +43,6 @@ class RefitStrategy(BaseRankStrategy):
         return self.orderByScore(score)
 
 
-RankFactory.register('evc_refit', RankAlgo.EVC, RefitStrategy.build,
+RankFactory.register('EVLC', RankAlgo.EVC, RefitStrategy.build,
                      description="Exact refit (student_1.py): raw P(wrong) * validation-loss drop from refitting "
                                  "with each label flipped; one refit per training point")

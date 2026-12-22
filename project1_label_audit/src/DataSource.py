@@ -5,7 +5,6 @@ from enum import Enum
 class DataSource(Enum):
     PROJECT = 'project'        # the supplied project files (fixed seeds, evaluated by the supplied runner)
     GENERATOR = 'generator'    # the project's data-generating mechanism, re-run with chosen settings
-    REAL = 'real'              # a real dataset with the project's two noise mechanisms injected
 
     def __str__(self) -> str:
         return self.value
