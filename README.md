@@ -20,6 +20,7 @@ Code artifact for the project
 - [Python (version 3.9 and up)](https://www.python.org/downloads/)
 
 <br>
+
 ## Setup
 Navigate to the folder where this README is located and install the required dependencies specified at [requirements.txt](requirements.txt)
 by running:
