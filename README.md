@@ -1,93 +1,157 @@
 # Stat 841 Project
+[![Python](https://img.shields.io/badge/3.9%2B-007EC6?style=for-the-badge&label=python)](https://www.python.org/downloads/)
+
+Code artifact for the project
+
+<br>
 
 
+## Authors
 
-## Getting started
+| Name | Student ID | Email |
+| --- | --- | --- |
+| Alex Au | 20887300 | a32au@uwaterloo.ca |
+| Hoang Viet Truong | 21282923 | hvtruong@uwaterloo.ca |
+| Hamza Jamil | 21176059 | h9jamil@uwaterloo.ca |
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+<br>
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+## Requirements
+- [Python (version 3.9 and up)](https://www.python.org/downloads/)
 
-## Add your files
+<br>
 
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## Setup
+Navigate to the folder where this README is located and install the required dependencies specified at [requirements.txt](requirements.txt)
+by running:
 
+```bash
+python3 -m pip install -r requirements.txt
 ```
-cd existing_repo
-git remote add origin https://git.uwaterloo.ca/stat-841-project-group-10/stat-841-project.git
-git branch -M main
-git push -uf origin main
+
+On Windows, use `py` or `python` in place of `python3` if `python3` is not found.
+
+<br>
+
+## Layout
+- The [project1_label_audit/src](project1_label_audit/src/) folder contains the source code
+- The [project1_label_audit/data](project1_label_audit/data/) folder contains the data needed
+- The **results** folder (created when the program runs) contains the output of each run: the figures (`fig1` to `fig5`) and `stats.csv`, a table of the data in the figures
+
+<br>
+
+## How to Run
+Run `run_p1.py` with the necessary command arguments. See [Examples](#examples) for some simple ways to run the code, and [Command Arguments](#command-arguments) for all the arguments you can supply.
+
+
+## Examples
+List the available datasets and strategies:
+
+```bash
+python3 run_p1.py -l
 ```
 
-## Integrate with your tools
+Run one strategy on the official data (development split):
 
-* [Set up project integrations](https://git.uwaterloo.ca/stat-841-project-group-10/stat-841-project/-/settings/integrations)
+```bash
+python3 run_p1.py -r evc_raw_nocw
+```
 
-## Collaborate with your team
+Compare several strategies on the official data:
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+```bash
+python3 run_p1.py -r evc_raw_nocw evc_platt_nocw jecv-bayesian
+```
 
-## Test and Deploy
+Run on the official test split:
 
-Use the built-in continuous integration in GitLab.
+```bash
+python3 run_p1.py --split test -r evc_raw_nocw
+```
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+Run on newly generated synthetic data, using 10 independent draws:
 
-***
+```bash
+python3 run_p1.py -d synthetic --draws 10 -r evc_raw_nocw
+```
 
-# Editing this README
+Choose the output folder:
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+```bash
+python3 run_p1.py -r evc_raw_nocw -o results/my_run
+```
 
-## Suggestions for a good README
+<br>
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+## Command Arguments
+```
+usage: run_p1.py [-h] [-d ID] [-r ID [ID ...]] [-p str] [--plot | --no-plot] [-o Path] [-l]
+                 [--split {development,test}] [--seed {841,842,843}] [--n-train int] [--n-val int]
+                 [--n-feat int] [--minority float] [--n-test int] [--flip0 float] [--flip1 float]
+                 [--scenarios {asymmetric,boundary} [{asymmetric,boundary} ...]] [--budgets int [int ...]]
+                 [--draws int] [--start-seed int] [--workers int]
 
-## Name
-Choose a self-explaining name for your project.
+Run Project 1 (label auditing) with chosen review-ranking strategies on chosen data,
+and plot the results.
+Data with the supplied runner: the supplied baselines run alongside each strategy (its rows
+are labelled "student"). Other data: every method gets its quota control and the reference
+strategy (error_score) always runs.
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+optional arguments:
+  -h, --help            show this help message and exit
+  -d ID, --data ID      id of the registered dataset (default: official):
+                          id               [source] description  (settings)
+                          official         [project] The supplied project data, run through the supplied runner (p1.py).  (split=development, seed=None)
+                          synthetic        [generator] The project's generator (prepare_data.p1) with chosen settings.  (n_train=2000, n_val=200, n_feat=8, minority=0.15, n_test=20000, flip0=0.04, flip1=0.35)
+  -r ID [ID ...], --rankAlgo ID [ID ...]
+                        one or more registered strategy ids (default: "dummy" with the supplied
+                        runner, every strategy but the placeholder otherwise):
+                          id               [algorithm] description  default params
+                          dummy            [dummy] Placeholder: reviews points in index order (0, 1, 2, ...).
+                          random           [baseline] Runner baseline: random permutation seeded by the dataset seed.
+                          uncertainty      [baseline] Runner baseline: smallest |p_oof - 0.5| first.
+                          error_score      [baseline] (reference) Runner baseline: largest P(wrong) from p_oof first.
+                          hybrid_g01       [hybrid] Fine tuned plan of P(wrong)^alpha * boundary proximity^beta, gamma=0.1 (pooled best).  {'alpha': 0.9, 'beta': 0.1}
+                          hybrid_g04       [hybrid] Fine tuned variant, gamma=0.4 (best under boundary noise).  {'alpha': 0.6, 'beta': 0.4}
+                          evc_raw_cw       [evc] plain Koh & Liang, raw P(wrong) * max(influence Delta val-loss, 0), with class-weight term.  {'pwrong': 'raw', 'classWeightTerm': True, 'clip': True}
+                          evc_platt_cw     [evc] Koh & Liang, with Platt-calibrated P(wrong) from the clean validation labels.  {'pwrong': 'platt', 'classWeightTerm': True, 'clip': True}
+                          evc_raw_nocw     [evc] Koh & Liang without class-weight term.  {'pwrong': 'raw', 'classWeightTerm': False, 'clip': True}
+                          evc_platt_nocw   [evc] Koh & Liang, Platt-calibrated P(wrong), no class-weight term (batch-aware choice).  {'pwrong': 'platt', 'classWeightTerm': False, 'clip': True}
+                          evc-v-only       [evc] Correction-value-only ablation.  {'score_method': 'v-only'}
+                          evc-oof          [evc] Independent OOF expected correction value.  {'score_method': 'product', 'probability': 'oof'}
+                          evc-bayesian     [evc] Independent Bayesian expected correction value.  {'score_method': 'product'}
+                          jecv-oof         [evc] Joint OOF expected correction value.  {'score_method': 'joint', 'probability': 'oof', 'max_budget': 100}
+                          jecv-bayesian    [evc] Joint expected logit correction.  {'score_method': 'joint', 'max_budget': 100}
+                          ds-jecv-oof      [evc] Distribution-smoothed OOF joint correction.  {'score_method': 'distribution-smoothed-joint', 'probability': 'oof', 'max_budget': 100, 'n_nodes': 32}
+                          ds-jecv-bayesian [evc] Distribution-smoothed joint expected correction value.  {'score_method': 'distribution-smoothed-joint', 'max_budget': 100, 'n_nodes': 32}
+                          EVLC             [evc] Exact refit (student_1.py): raw P(wrong) * validation-loss drop from refitting with each label flipped; one refit per training point
+  -p str, --param str   strategy parameter as KEY=VALUE, repeatable, applied to every chosen strategy (e.g. -p alpha=2)
+  --plot, --no-plot     draw the five figures: BA (+ gain), class recalls, wrong labels found, paired BA, runtime (default: True)
+  -o Path, --output Path
+                        output folder (default: results/project1_<split>_<id> with the supplied runner,
+                        results/project1_runs/<data settings>_<run hash> otherwise)
+  -l, --list            list the datasets and strategies and exit
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+data settings (each applies only to the datasets listed with it):
+  --split {development,test}
+                        evaluation split; "test" is the final, one-time evaluation (default development) [official]
+  --seed {841,842,843}  run one seed for debugging (default all) [official]
+  --n-train int         training rows (noisy labels) (default 2000) [synthetic]
+  --n-val int           clean validation rows (default 200) [synthetic]
+  --n-feat int          features (synthetic needs >= 3) (default 8) [synthetic]
+  --minority float      minority-class (class 1) rate (default 0.15) [synthetic]
+  --n-test int          test rows (default 20000) [synthetic]
+  --flip0 float         asymmetric noise: flip rate of true class 0 (default 0.04) [synthetic]
+  --flip1 float         asymmetric noise: flip rate of true class 1 (default 0.35) [synthetic]
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+run options (data not evaluated by the supplied runner):
+  --scenarios {asymmetric,boundary} [{asymmetric,boundary} ...]
+                        noise mechanisms (default: both)
+  --budgets int [int ...]
+                        review budgets; 0 is always added (default: 25 50 100)
+  --draws int           independent draws (default 30)
+  --start-seed int      first seed (default 10000)
+  --workers int         parallel processes (default 6)
+```
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
