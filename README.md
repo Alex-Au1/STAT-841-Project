@@ -20,7 +20,6 @@ Code artifact for the project
 - [Python (version 3.9 and up)](https://www.python.org/downloads/)
 
 <br>
-
 ## Setup
 Navigate to the folder where this README is located and install the required dependencies specified at [requirements.txt](requirements.txt)
 by running:
@@ -43,8 +42,23 @@ On Windows, use `py` or `python` in place of `python3` if `python3` is not found
 ## How to Run
 Run `run_p1.py` with the necessary command arguments. See [Examples](#examples) for some simple ways to run the code, and [Command Arguments](#command-arguments) for all the arguments you can supply.
 
+<br>
+
 
 ## Examples
+
+### Reproduce the results in the report (official data, test split):
+
+```bash
+python3 run_p1.py --split test -r error_score evc_platt_nocw jecv-bayesian EVLC
+```
+
+The results are written to `results/project1_test_compare`. The folder contains the required figures in the report as well as a table for the numeric values of the figures in a file named `stats.csv`
+
+<br>
+
+### Other examples:
+
 List the available datasets and strategies:
 
 ```bash
@@ -81,6 +95,7 @@ Choose the output folder:
 python3 run_p1.py -r evc_raw_nocw -o results/my_run
 ```
 
+<br>
 <br>
 
 ## Command Arguments
@@ -153,5 +168,3 @@ run options (data not evaluated by the supplied runner):
   --start-seed int      first seed (default 10000)
   --workers int         parallel processes (default 6)
 ```
-
-
